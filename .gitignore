@@ -1,25 +1,21 @@
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-venv/
-
-# Credentials and local configuration
+# Runtime artifacts and private material
+.demo/
+private/
 .env
 .env.*
-!.env.example
 *.pem
 *.key
 
-# Runtime and experiment artifacts
-autoresearch/cache/
-autoresearch/outputs/*
-autoresearch/runs/*
-exports/
-*.tmp
+# Python caches and environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
 
-# Private/label-bearing holdout names (the unlabeled input is intentionally tracked)
-data/v2/hidden_gold*
-data/v2/source/
-data/v2/*provenance*
-data/v2/*mapping*
+# Editor/OS noise
+.DS_Store
+*.swp

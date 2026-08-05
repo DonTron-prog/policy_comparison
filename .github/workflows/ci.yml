@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 jobs:
-  offline-validation:
+  offline-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,12 +16,6 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - run: python -m pip install --upgrade pip
-      - run: python -m pip install -r requirements.txt
-      - run: python -m unittest discover -s tests -v
-      - run: python scripts/validate_dataset.py --public data/v2
-      - run: >-
-          python -m py_compile schemas.py evaluate_outputs.py score_autoresearch.py
-          autoresearch/solution.py scripts/export_workspace.py
-          scripts/record_experiment.py scripts/score_final.py
-          scripts/validate_dataset.py
+      - run: make install
+      - run: make test
+      - run: .venv/bin/python -m py_compile solution.py runner.py judge.py tests/test_demo.py

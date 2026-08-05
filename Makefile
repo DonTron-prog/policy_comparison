@@ -1,46 +1,29 @@
-PYTHON ?= python3
-PRIVATE_ROOT ?=
-EXPORT_ROOT ?= ../policy_comparison_exports
-SOLUTION_FROM ?=
-WORKSPACE ?=
-LEDGER ?= autoresearch/results.tsv
+VENV ?= .venv
+PYTHON ?= $(VENV)/bin/python
+BOOTSTRAP_PYTHON ?= python3
+PRIVATE_ROOT ?= ../policy_comparison_private
+NOTE ?=
 
-.PHONY: install test validate-data validate-private debug-validation score-validation record-experiment export-development export-final score-final clean
+.PHONY: install test show-example experiment holdout-baseline holdout-final reset
 install:
+	$(BOOTSTRAP_PYTHON) -m venv "$(VENV)"
 	$(PYTHON) -m pip install -r requirements.txt
 
 test:
 	$(PYTHON) -m unittest discover -s tests -v
 
-validate-data:
-	$(PYTHON) scripts/validate_dataset.py --public data/v2
+show-example:
+	$(PYTHON) runner.py show-example
 
-validate-private:
-	test -n "$(PRIVATE_ROOT)" || (echo "PRIVATE_ROOT is required" >&2; exit 2)
-	$(PYTHON) scripts/validate_dataset.py --public data/v2 --private "$(PRIVATE_ROOT)/data/v2"
+experiment:
+	$(PYTHON) runner.py experiment --note "$(NOTE)"
 
-debug-validation:
-	$(PYTHON) autoresearch/solution.py --input data/v2/validation.jsonl --output autoresearch/outputs/debug-validation.jsonl --manifest autoresearch/runs/debug-validation.manifest.json --no-llm
+holdout-baseline:
+	$(PYTHON) judge.py baseline --private-root "$(PRIVATE_ROOT)"
 
-score-validation:
-	$(PYTHON) score_autoresearch.py --gold data/v2/validation.jsonl --predictions autoresearch/outputs/validation.jsonl --manifest autoresearch/runs/validation.manifest.json --ledger "$(LEDGER)" --input-label validation --solution autoresearch/solution.py
+holdout-final:
+	$(PYTHON) judge.py final --private-root "$(PRIVATE_ROOT)"
 
-record-experiment:
-	test -n "$(WORKSPACE)" || (echo "WORKSPACE is required" >&2; exit 2)
-	$(PYTHON) scripts/record_experiment.py --workspace "$(WORKSPACE)" --ledger "$(LEDGER)"
-
-export-development:
-	$(PYTHON) scripts/export_workspace.py --mode development --destination "$(EXPORT_ROOT)/development" --force
-
-export-final:
-	test -n "$(SOLUTION_FROM)" || (echo "SOLUTION_FROM is required" >&2; exit 2)
-	$(PYTHON) scripts/export_workspace.py --mode final --destination "$(EXPORT_ROOT)/final" --solution-from "$(SOLUTION_FROM)" --force
-
-score-final:
-	test -n "$(PRIVATE_ROOT)" || (echo "PRIVATE_ROOT is required" >&2; exit 2)
-	test -n "$(WORKSPACE)" || (echo "WORKSPACE is required" >&2; exit 2)
-	test -n "$(SOLUTION_FROM)" || (echo "SOLUTION_FROM is required" >&2; exit 2)
-	$(PYTHON) scripts/score_final.py --private-root "$(PRIVATE_ROOT)" --workspace "$(WORKSPACE)" --solution-from "$(SOLUTION_FROM)" --ledger "$(LEDGER)"
-
-clean:
-	rm -rf autoresearch/cache autoresearch/outputs/* autoresearch/runs/*
+reset:
+	git restore --source=HEAD -- solution.py results.tsv
+	rm -rf .demo
