@@ -17,6 +17,8 @@ import runner
 import solution
 
 ROOT = Path(__file__).resolve().parents[1]
+EXPECTED_LABELS = ("NONE", "LOW", "MEDIUM", "HIGH")
+EXPECTED_ACTIONS = {"NONE": "NO ACTION", "LOW": "REVIEW", "MEDIUM": "UPDATE", "HIGH": "UPDATE"}
 
 
 def private_fixture(row: dict, severity: str, index: int) -> dict:
@@ -47,7 +49,7 @@ def private_fixture(row: dict, severity: str, index: int) -> dict:
         },
         "gold": {
             "absence_note": None,
-            "action_required": runner.ACTIONS[severity],
+            "action_required": EXPECTED_ACTIONS.get(severity, "LEGACY UNUSED"),
             "impact_severity": severity,
             "policy_evidence": ["private fixture evidence"],
             "rationale": f"secret-{index}",
@@ -79,7 +81,7 @@ class DemoTests(unittest.TestCase):
             if split == "holdout":
                 self.assertTrue(all("severity" not in row and "rationale" not in row for row in rows))
             else:
-                self.assertEqual(Counter(row["severity"] for row in rows), {label: count // 4 for label in runner.SEVERITIES})
+                self.assertEqual(Counter(row["severity"] for row in rows), {label: count // 4 for label in EXPECTED_LABELS})
 
         dev_families: dict[tuple[str, str], list[dict]] = {}
         for row in split_rows["dev"]:
@@ -88,7 +90,7 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(len(dev_families), 8)
         for family in dev_families.values():
             self.assertEqual(len(family), 4)
-            self.assertEqual({row["severity"] for row in family}, set(runner.SEVERITIES))
+            self.assertEqual({row["severity"] for row in family}, set(EXPECTED_LABELS))
 
         holdout_families = Counter(
             (row["regulation"]["title"], row["regulation"]["text"])
@@ -108,31 +110,37 @@ class DemoTests(unittest.TestCase):
             self.assertNotIn("severity", example)
             self.assertNotIn("rationale", example)
             seen.append(example)
-            return "LOW"
+            return "UNLISTED_PREDICTION"
 
         predictions = runner.predict_rows(source, client=client, model="offline-model", classifier=classify)
         self.assertEqual(len(seen), 2)
-        self.assertEqual(predictions[0], {"id": source[0]["id"], "severity": "LOW", "action": "REVIEW"})
+        self.assertEqual(predictions[0], {"id": source[0]["id"], "prediction": "UNLISTED_PREDICTION"})
         self.assertIn("severity", source[0])  # stripping does not mutate the dataset
 
-    def test_validation_action_coverage_scoring_and_ledger(self) -> None:
+    def test_validation_coverage_unknown_prediction_scoring_and_ledger(self) -> None:
         gold = runner.load_jsonl(ROOT / "data/dev.jsonl")[:2]
         predictions = [
-            {"id": gold[0]["id"], "severity": gold[0]["severity"], "action": runner.ACTIONS[gold[0]["severity"]]},
-            {"id": gold[1]["id"], "severity": "HIGH", "action": "UPDATE"},
+            {"id": gold[0]["id"], "prediction": gold[0]["severity"]},
+            {"id": gold[1]["id"], "prediction": "ARBITRARY_UNKNOWN_LABEL"},
         ]
+        runner.validate_predictions(predictions, [row["id"] for row in gold])
         correct, total, accuracy = runner.score_predictions(predictions, gold)
-        self.assertEqual((correct, total), (1 + (gold[1]["severity"] == "HIGH"), 2))
-        self.assertEqual(accuracy, correct / total)
+        self.assertEqual((correct, total, accuracy), (1, 2, 0.5))
 
-        bad_action = [dict(row) for row in predictions]
-        bad_action[0]["action"] = "UPDATE" if bad_action[0]["action"] != "UPDATE" else "REVIEW"
+        bad_schema = [dict(row) for row in predictions]
+        bad_schema[0]["unexpected"] = "extra"
         with self.assertRaises(ValueError):
-            runner.validate_predictions(bad_action, [row["id"] for row in gold])
+            runner.validate_predictions(bad_schema, [row["id"] for row in gold])
         with self.assertRaises(ValueError):
             runner.validate_predictions(predictions[:1], [row["id"] for row in gold])
         with self.assertRaises(ValueError):
             runner.validate_predictions(list(reversed(predictions)), [row["id"] for row in gold])
+        with self.assertRaises(ValueError):
+            runner.validate_predictions([predictions[0], predictions[0]], [row["id"] for row in gold])
+        wrong_type = [dict(row) for row in predictions]
+        wrong_type[0]["prediction"] = 1
+        with self.assertRaises(ValueError):
+            runner.validate_predictions(wrong_type, [row["id"] for row in gold])
 
         with tempfile.TemporaryDirectory() as directory:
             ledger = Path(directory) / "results.tsv"
@@ -174,29 +182,24 @@ class DemoTests(unittest.TestCase):
             self.assertRegex(text, r"^Experiment 2: \d+/32 correct — \d+\.\d% \(change from previous: [+-]\d+\.\d pp\)$")
             self.assertEqual(len(output.read_text(encoding="utf-8").splitlines()), 32)
 
-    def test_blank_note_rejected_before_data_client_or_mutation(self) -> None:
+    def test_blank_note_is_accepted_recorded_and_does_not_block_calls(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             ledger = root / "results.tsv"
             output = root / "predictions.jsonl"
             classifier = mock.Mock(return_value="NONE")
-            client_factory = mock.Mock(return_value=object())
-            with mock.patch.object(runner, "load_jsonl") as load:
-                for note in ("", "   ", "\t\n"):
-                    with self.assertRaisesRegex(ValueError, "NOTE.*nonblank"):
-                        runner.experiment(
-                            data_path=ROOT / "data/dev.jsonl",
-                            output_path=output,
-                            results_path=ledger,
-                            note=note,
-                            classifier=classifier,
-                            client_factory=client_factory,
-                        )
-            load.assert_not_called()
-            classifier.assert_not_called()
-            client_factory.assert_not_called()
-            self.assertFalse(ledger.exists())
-            self.assertFalse(output.exists())
+            result = runner.experiment(
+                data_path=ROOT / "data/dev.jsonl",
+                output_path=output,
+                results_path=ledger,
+                note="",
+                client=object(),
+                classifier=classifier,
+            )
+            self.assertEqual(result[0], 1)
+            self.assertEqual(classifier.call_count, 32)
+            self.assertTrue(ledger.read_text(encoding="utf-8").splitlines()[1].endswith("\t"))
+            self.assertEqual(len(output.read_text(encoding="utf-8").splitlines()), 32)
 
     def test_experiment_cli_presents_start_progress_and_change(self) -> None:
         captured: dict[str, object] = {}
@@ -246,7 +249,8 @@ class DemoTests(unittest.TestCase):
 
     def test_judge_transitions_aggregate_state_and_redacted_output(self) -> None:
         public_rows = runner.load_jsonl(ROOT / "data/holdout.jsonl")
-        severities = [runner.SEVERITIES[index % 4] for index in range(len(public_rows))]
+        severities = [EXPECTED_LABELS[index % 4] for index in range(len(public_rows))]
+        severities[0] = "PRIVATE_CUSTOM_LABEL"
         private_rows = [
             private_fixture(row, severity, index)
             for index, (row, severity) in enumerate(zip(public_rows, severities))

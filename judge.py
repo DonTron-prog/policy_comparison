@@ -46,7 +46,7 @@ def load_hidden_gold(path: Path) -> tuple[list[dict[str, Any]], list[dict[str, s
             scoring = {"id": row["example_id"], "severity": row["gold"]["impact_severity"]}
         except (KeyError, TypeError) as exc:
             raise JudgeError("invalid private gold") from exc
-        if scoring["severity"] not in runner.SEVERITIES:
+        if type(scoring["severity"]) is not str or not scoring["severity"]:
             raise JudgeError("invalid private gold")
         inputs.append(compact)
         gold.append(scoring)

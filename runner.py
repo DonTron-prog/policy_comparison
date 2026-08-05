@@ -10,8 +10,6 @@ from typing import Any, Callable
 
 import solution
 
-SEVERITIES = ("NONE", "LOW", "MEDIUM", "HIGH")
-ACTIONS = {"NONE": "NO ACTION", "LOW": "REVIEW", "MEDIUM": "UPDATE", "HIGH": "UPDATE"}
 DEFAULT_ENDPOINT = "https://aifnd-smartrtr-zk576cntxhzjs.services.ai.azure.com/api/projects/smartrtr"
 DEFAULT_MODEL = "gpt-4o-1"
 DEFAULT_API_VERSION = "2025-03-01-preview"
@@ -51,7 +49,9 @@ def validate_examples(rows: list[dict[str, Any]], *, labeled: bool) -> None:
             if any(not isinstance(item, str) or not item.strip() for item in value.values()):
                 raise ValueError(f"invalid {key} value")
         if labeled:
-            if row["severity"] not in SEVERITIES or not isinstance(row["rationale"], str) or not row["rationale"].strip():
+            if type(row["severity"]) is not str or not row["severity"]:
+                raise ValueError("invalid label")
+            if type(row["rationale"]) is not str or not row["rationale"]:
                 raise ValueError("invalid label")
 
 
@@ -89,10 +89,10 @@ def validate_predictions(predictions: list[dict[str, str]], expected_ids: list[s
         raise ValueError("prediction coverage mismatch")
     ids: list[str] = []
     for row in predictions:
-        if set(row) != {"id", "severity", "action"} or row["severity"] not in SEVERITIES:
+        if type(row) is not dict or set(row) != {"id", "prediction"}:
             raise ValueError("invalid prediction")
-        if row["action"] != ACTIONS[row["severity"]]:
-            raise ValueError("invalid severity/action pair")
+        if type(row["id"]) is not str or type(row["prediction"]) is not str:
+            raise ValueError("invalid prediction")
         ids.append(row["id"])
     if ids != expected_ids or len(ids) != len(set(ids)):
         raise ValueError("prediction coverage mismatch")
@@ -115,10 +115,10 @@ def predict_rows(
     chosen_model = model or default_model
     predictions = []
     for index, row in enumerate(rows, 1):
-        severity = classifier(client, chosen_model, strip_labels(row))
-        if type(severity) is not str or severity not in SEVERITIES:
-            raise ValueError("classifier returned invalid severity")
-        predictions.append({"id": row["id"], "severity": severity, "action": ACTIONS[severity]})
+        prediction = classifier(client, chosen_model, strip_labels(row))
+        if type(prediction) is not str:
+            raise ValueError("classifier returned invalid prediction")
+        predictions.append({"id": row["id"], "prediction": prediction})
         if progress is not None:
             progress(index, len(rows))
     validate_predictions(predictions, [row["id"] for row in rows])
@@ -127,9 +127,9 @@ def predict_rows(
 
 def score_predictions(predictions: list[dict[str, str]], gold: list[dict[str, Any]]) -> tuple[int, int, float]:
     validate_predictions(predictions, [row["id"] for row in gold])
-    if any(row.get("severity") not in SEVERITIES for row in gold):
+    if any(type(row.get("severity")) is not str or not row["severity"] for row in gold):
         raise ValueError("gold severity missing")
-    correct = sum(prediction["severity"] == row["severity"] for prediction, row in zip(predictions, gold))
+    correct = sum(prediction["prediction"] == row["severity"] for prediction, row in zip(predictions, gold))
     total = len(gold)
     return correct, total, correct / total
 
@@ -191,8 +191,6 @@ def experiment(
     progress: Callable[[int, int], None] | None = None,
     **predict_kwargs: Any,
 ) -> tuple[int, int, int, float, float | None]:
-    if not isinstance(note, str) or not note.strip():
-        raise ValueError("NOTE must state a nonblank experiment hypothesis")
     rows = load_jsonl(data_path)
     validate_examples(rows, labeled=True)
     history = result_history(results_path)

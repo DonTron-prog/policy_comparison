@@ -71,38 +71,33 @@ The program must reason across the whole supplied text, not rely on a single neg
 24 correct ÷ 32 = 75%
 ```
 
-- Exactly one valid severity is required for every row.
-- Action is derived automatically from severity.
+- The classifier returns one string for every row; scoring uses exact string match.
 - Dev accuracy guides experiments; holdout is revealed only at the beginning and end.
-- One development experiment makes **32 Azure calls**.
-- Calls are serial in this demo: every trial carries the latency and token cost of 32 requests.
+- With the starter's single-call classifier, one development experiment makes **32 Azure calls**.
+- Calls are serial in this demo; retries or multiple calls increase latency and token cost.
 
 **Presenter note:** budget enough Azure quota, time, and cost for the planned number of trials.
 
 ---
 
-## Slide 5 — A disciplined AutoResearch loop
+## Slide 5 — An open AutoResearch loop
 
 ```text
-Unchanged starter ──► baseline control
-                           │
-                           ▼
-                 choose one hypothesis
-                           │
-                           ▼
-               make one conceptual change
-                           │
-                           ▼
-        make experiment NOTE="hypothesis: ..."
-                           │
-                           ▼
-                  compare with control
+edit solution.py
+       │
+       ▼
+make experiment
+       │
+       ▼
+measure exact-match accuracy
+       │
+       ▼
+keep or revert ───────────► repeat
 ```
 
-- The baseline is the unchanged control, not the first edited prompt.
-- Make exactly one conceptual change per experiment.
-- NOTE must state the hypothesis; blank notes are rejected before inference.
-- Do **not** bundle rubric, few-shot, and request/API changes into one trial.
+- Explore prompts, examples, decomposition, heuristics, parsing, retries, or multiple calls.
+- Mistakes and regressions produce useful evidence for the next iteration.
+- NOTE is optional: `make experiment NOTE="description"` records context in the ledger.
 - Only `solution.py` changes; evaluator, data, and model deployment stay fixed.
 
 ---

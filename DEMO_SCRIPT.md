@@ -15,27 +15,23 @@ Explain that the judge reads external private gold, prints only an aggregate bas
 
 ## 2. Research loop — Research tab
 
-Paste this exact prompt into the coding agent:
+Paste this prompt into the coding agent:
 
-> Read `program.md`. Inspect `data/train.jsonl`. Do not inspect `data/dev.jsonl` or hard-code example IDs; receive dev feedback only through `make experiment`. First measure the unchanged starter as the control. Then run experiments with exactly one conceptual change each and a NOTE stating the hypothesis. Edit only `solution.py`. Never inspect `data/holdout.jsonl`, `.demo/holdout_state.json`, or private data, and never run a holdout target.
+> Read `program.md` and improve `solution.py` to maximize development accuracy. Run experiments, learn from the results, and keep the best solution. Modify only `solution.py`.
 
-Show `make show-example`, then measure the unchanged control:
-
-```bash
-make experiment NOTE="control: unchanged starter establishes baseline accuracy"
-```
-
-For every later trial, change exactly one concept and make NOTE state the expected effect, for example:
+Show a training example, then let the agent experiment:
 
 ```bash
-make experiment NOTE="hypothesis: scope-first reasoning reduces false applicability"
+make show-example
+make experiment
+make experiment NOTE="description"
 ```
 
-Do not replace the starter with a complete rubric in one trial or combine multiple label rules, few-shot examples, and request/API changes. Review the diff before each run and ask the agent to revert bundled changes. Each run makes 32 serial Azure calls, so allow for the latency and token cost of 32 requests during the demo.
+NOTE is optional and is recorded in `results.tsv`. Mistakes and regressions are useful measurements; the agent can keep or revert work based on aggregate development accuracy. Each development experiment evaluates 32 rows. The starter makes 32 serial Azure calls; retries or multiple calls add latency, token use, and cost.
 
-Explain the exact four labels: `NONE` means the regulation does not apply; `LOW` means it applies and the policy is aligned; `MEDIUM` means a material requirement is missing; and `HIGH` means the policy directly conflicts. The harder dataset includes applicability boundaries, paraphrases, exceptions, stricter controls, and composite obligations. A stricter control is aligned. The agent may change only prompt/request logic in `solution.py`; `runner.py` strips labels, validates all 32 outputs, scores dev, and appends `results.tsv`.
+Explain the exact four labels: `NONE` means the regulation does not apply; `LOW` means it applies and the policy is aligned; `MEDIUM` means a material requirement is missing; and `HIGH` means the policy directly conflicts. The agent may change only `solution.py`; `runner.py` strips labels, validates complete string predictions for all 32 rows, scores exact matches on dev, and appends `results.tsv`.
 
-After several experiments, review rather than blindly accept the latest change:
+Review the measurements and candidate diff:
 
 ```bash
 cat results.tsv
@@ -48,6 +44,6 @@ git diff -- solution.py
 make holdout-final
 ```
 
-Point out the baseline, final, and delta—not individual holdout answers. This final evaluation also makes 32 Azure calls. This is a teaching boundary, not a sandbox: all processes share the presenter account, so real confidential evaluation needs OS/container isolation. Do not imply that synthetic benchmark accuracy is legal assurance.
+Point out the baseline, final, and delta—not individual holdout answers. With the starter's single-call classifier this final evaluation also makes 32 Azure calls. This is a teaching boundary, not a sandbox: all processes share the presenter account, so real confidential evaluation needs OS/container isolation. Do not imply that synthetic benchmark accuracy is legal assurance.
 
 To rehearse again, run `make reset`.

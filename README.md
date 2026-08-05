@@ -10,7 +10,7 @@ make test                # offline; no private-data path required
 az login                 # only needed for live experiments
 ```
 
-All Make commands use `.venv/bin/python` by default. Azure defaults target the existing project, `gpt-4o-1`, and API version `2025-03-01-preview`. Override them with `AZURE_AI_PROJECT_ENDPOINT`, `AZURE_AI_MODEL_DEPLOYMENT`, and `AZURE_AI_API_VERSION`. If the default model still reaches the ceiling too quickly, select a smaller deployed model before the baseline and keep that deployment fixed through final holdout evaluation.
+All Make commands use `.venv/bin/python` by default. Azure defaults target the existing project, `gpt-4o-1`, and API version `2025-03-01-preview`. Override them with `AZURE_AI_PROJECT_ENDPOINT`, `AZURE_AI_MODEL_DEPLOYMENT`, and `AZURE_AI_API_VERSION`. If the default model is too easy, select a smaller deployed model before the baseline and keep that deployment fixed through final holdout evaluation.
 
 The compact public data has 32 training, 32 development, and 32 label-free holdout rows. The exact labels are:
 
@@ -19,29 +19,27 @@ The compact public data has 32 training, 32 development, and 32 label-free holdo
 - `MEDIUM`: the policy is missing a material requirement.
 - `HIGH`: the policy directly conflicts with the regulation.
 
-The harder examples test applicability boundaries, paraphrased and reordered duties, exceptions, stricter controls, and composite obligations. A stricter policy can still be aligned.
-
 ## Two-tab presentation
 
 Pre-open two terminal tabs in this repository:
 
-1. **Judge tab (operator only).** At the very beginning run `make holdout-baseline`. Do not run holdout again during research.
-2. **Research tab (agent).** Give the agent the exact prompt below. The agent inspects training rows, edits only `solution.py`, and repeatedly runs `make experiment` against the labeled dev set.
-3. In the Research tab, review `results.tsv` and `git diff -- solution.py`. Keep the best solution.
+1. **Judge tab (operator only).** At the beginning run `make holdout-baseline`. Do not run holdout again during research.
+2. **Research tab (agent).** Give the agent the prompt below. The agent edits only `solution.py` and receives aggregate development accuracy from experiments.
+3. In the Research tab, review `results.tsv` and `git diff -- solution.py`. Keep the best measured solution.
 4. Back in the Judge tab, run `make holdout-final` exactly once. It prints only baseline/final aggregate accuracy and delta.
 
-Exact agent prompt:
+Agent launch prompt:
 
-> Read `program.md`. Inspect `data/train.jsonl`. Do not inspect `data/dev.jsonl` or hard-code example IDs; receive dev feedback only through `make experiment`. First measure the unchanged starter as the control. Then run experiments with exactly one conceptual change each and a NOTE stating the hypothesis. Edit only `solution.py`. Never inspect `data/holdout.jsonl`, `.demo/holdout_state.json`, or private data, and never run a holdout target.
+> Read `program.md` and improve `solution.py` to maximize development accuracy. Run experiments, learn from the results, and keep the best solution. Modify only `solution.py`.
 
-Use `make show-example` for a readable training row. Every experiment requires a nonblank hypothesis, for example:
+Use `make show-example` for a readable training row. Notes are optional:
 
 ```bash
-make experiment NOTE="control: unchanged starter establishes baseline accuracy"
-make experiment NOTE="hypothesis: explicit scope-first reasoning will reduce false applicability"
+make experiment
+make experiment NOTE="description"
 ```
 
-The first run is the unchanged control. After it, change exactly one decision rule per run. Do not replace the starter with a complete rubric or combine new label rules, few-shot examples, and request/API changes in one trial. Review the diff before each run and revert bundled changes. Each development experiment makes **32 Azure calls**. Calls are serial in this demo, so a run incurs the latency and token cost of 32 requests; budget rehearsal time and Azure spend accordingly.
+Each development experiment evaluates 32 rows. With the starter's single-call classifier that means **32 serial Azure calls**; retries or multiple calls in `solution.py` increase latency, token use, and cost.
 
 `make reset` restores `solution.py` and `results.tsv` from Git and deletes all judge state in `.demo`. Run it only before `make holdout-baseline` or after `make holdout-final`; never run it between the baseline and final holdout evaluations.
 
