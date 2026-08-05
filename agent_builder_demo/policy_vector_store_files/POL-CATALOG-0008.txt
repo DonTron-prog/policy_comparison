@@ -1,0 +1,21 @@
+Policy ID: POL-CATALOG-0008
+Title: Enterprise Control Standard 0008
+Owner: Third Party Risk
+Domain tags: governance, controls
+Last reviewed: 2026-03-04
+
+Policy text:
+Business owners must complete a privacy and security review before sharing customer, employee, or
+prospect data with a vendor. The review records the purpose of sharing, categories of data,
+processing locations, subprocessors, retention commitments, and whether the vendor uses data for
+independent purposes. High-risk vendors require Security, Privacy, and Legal approval before
+contract signature.  The policy requires vendor review before sharing data. Independent-use limits,
+subprocessor change notice, and post-termination verification are delegated to individual contract
+negotiations.
+
+The control owner maintains implementation evidence, exception records, training notes, and review
+results for audit readiness. Exceptions must identify the affected system, data categories, business
+justification, compensating safeguards, expiration date, and approving leader. Material changes to
+products, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees
+receive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks
+are tracked until closure.

@@ -1,0 +1,21 @@
+Policy ID: POL-CATALOG-0011
+Title: Data Handling Standard 0011
+Owner: Privacy Engineering
+Domain tags: governance, controls
+Last reviewed: 2026-01-08
+
+Policy text:
+Biometric identifiers and biometric templates are treated as sensitive personal data. Collection
+requires Privacy Office approval, a documented necessity analysis, and a user-facing notice that
+describes the biometric data collected, the purpose, retention period, sharing recipients, and
+available alternatives. Enrollment must be voluntary unless Legal approves a specific workforce
+security exception.  The policy treats biometric templates as sensitive data. Standalone notice
+records, renewal of permission, and destruction evidence after purpose expiry are only partially
+covered.
+
+The control owner maintains implementation evidence, exception records, training notes, and review
+results for audit readiness. Exceptions must identify the affected system, data categories, business
+justification, compensating safeguards, expiration date, and approving leader. Material changes to
+products, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees
+receive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks
+are tracked until closure.

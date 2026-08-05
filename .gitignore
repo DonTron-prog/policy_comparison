@@ -1,0 +1,16 @@
+# Python caches and environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+
+# Generated experiment artifacts
+autoresearch/outputs/*
+!autoresearch/outputs/.gitkeep
+autoresearch/runs/*
+!autoresearch/runs/.gitkeep

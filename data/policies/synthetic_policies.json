@@ -1,0 +1,332 @@
+[
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "Customer personal data is retained only for documented business, legal, security, or customer-\nsupport purposes. Each system owner maintains a retention schedule that names the data category,\ncollection purpose, retention period, disposal trigger, and accountable approver. Privacy reviews\nverify that new products collect only approved categories and that retention periods are disclosed\nin the customer-facing notice before launch.  Records are reviewed quarterly, and expired data is\ndeleted or irreversibly de-identified within 30 days unless Legal places a documented hold. Backups\nfollow the same schedule through rolling expiration. Exceptions require Privacy Office approval, a\nrisk rationale, and a compensating control. Data inventories must show where customer data is\nstored, which teams can access it, and which processors receive it.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-02-12",
+    "owner": "Privacy Office",
+    "policy_id": "POL-CATALOG-0001",
+    "title": "Enterprise Control Standard 0001"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "Customer personal data is retained only for documented business, legal, security, or customer-\nsupport purposes. Each system owner maintains a retention schedule that names the data category,\ncollection purpose, retention period, disposal trigger, and accountable approver. Privacy reviews\nverify that new products collect only approved categories and that retention periods are disclosed\nin the customer-facing notice before launch.  The policy assigns owners and requires retention\nschedules. It omits the service-level target for turning a new legal trigger into disposal jobs,\nbackup expiry, customer disclosures, and processor instructions.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-02-12",
+    "owner": "Privacy Office",
+    "policy_id": "POL-CATALOG-0002",
+    "title": "Information Governance Procedure 0002"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "Customer personal data is retained only for documented business, legal, security, or customer-\nsupport purposes. Each system owner maintains a retention schedule that names the data category,\ncollection purpose, retention period, disposal trigger, and accountable approver. Privacy reviews\nverify that new products collect only approved categories and that retention periods are disclosed\nin the customer-facing notice before launch.  Customer records are useful for analytics and can\nremain available after account closure until the analytics team decides they no longer have business\nvalue. Product teams can lengthen retention windows on their own when future use is plausible.\nDisposal is performed only when storage systems need capacity or when a customer submits a verified\ndeletion request that Legal approves.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-02-12",
+    "owner": "Privacy Office",
+    "policy_id": "POL-CATALOG-0003",
+    "title": "Operational Risk Control 0003"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "Security and privacy incidents are triaged within 24 hours of discovery by the incident commander,\nprivacy counsel, and the affected system owner. The team determines whether personal data, regulated\ndata, or customer commitments are implicated, preserves evidence, and records the decision in the\nincident case file. Potentially reportable breaches are escalated to Legal and Privacy immediately.\nWhen notice is legally required, external notifications are drafted and approved in time to meet the\nstrictest applicable deadline, including a 72-hour target for regulators unless counsel documents a\nshorter or longer controlling requirement. Customer notices describe the incident, affected data,\nmitigation steps, and contact channel. Post-incident reviews assign corrective actions and owners.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-01-20",
+    "owner": "Security Incident Response",
+    "policy_id": "POL-CATALOG-0004",
+    "title": "Data Handling Standard 0004"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "Security and privacy incidents are triaged within 24 hours of discovery by the incident commander,\nprivacy counsel, and the affected system owner. The team determines whether personal data, regulated\ndata, or customer commitments are implicated, preserves evidence, and records the decision in the\nincident case file. Potentially reportable breaches are escalated to Legal and Privacy immediately.\nThe policy identifies the escalation team and case file expectations. The external notice clock,\nregulator routing, and customer-message approval sequence are handled through ad hoc legal\ndirection.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-01-20",
+    "owner": "Security Incident Response",
+    "policy_id": "POL-CATALOG-0005",
+    "title": "Compliance Operating Procedure 0005"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "Security and privacy incidents are triaged within 24 hours of discovery by the incident commander,\nprivacy counsel, and the affected system owner. The team determines whether personal data, regulated\ndata, or customer commitments are implicated, preserves evidence, and records the decision in the\nincident case file. Potentially reportable breaches are escalated to Legal and Privacy immediately.\nThe response team may wait up to 30 calendar days before notifying regulators so that root cause\nanalysis can be completed. Customer notice is optional when the company believes remediation is\nunderway. Incident files should avoid preliminary details until the final report has been approved\nby executive leadership.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-01-20",
+    "owner": "Security Incident Response",
+    "policy_id": "POL-CATALOG-0006",
+    "title": "Control Owner Playbook 0006"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "Business owners must complete a privacy and security review before sharing customer, employee, or\nprospect data with a vendor. The review records the purpose of sharing, categories of data,\nprocessing locations, subprocessors, retention commitments, and whether the vendor uses data for\nindependent purposes. High-risk vendors require Security, Privacy, and Legal approval before\ncontract signature.  Contracts must require confidentiality, purpose limitation, appropriate\nsafeguards, breach cooperation, deletion or return at termination, audit rights, and flow-down terms\nfor subprocessors. Vendors may not use company data to train models, enrich profiles, or market to\nindividuals unless the approved use case and notice language expressly allow it. Annual reassessment\nis required for critical vendors.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-03-04",
+    "owner": "Third Party Risk",
+    "policy_id": "POL-CATALOG-0007",
+    "title": "Governance and Assurance Standard 0007"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "Business owners must complete a privacy and security review before sharing customer, employee, or\nprospect data with a vendor. The review records the purpose of sharing, categories of data,\nprocessing locations, subprocessors, retention commitments, and whether the vendor uses data for\nindependent purposes. High-risk vendors require Security, Privacy, and Legal approval before\ncontract signature.  The policy requires vendor review before sharing data. Independent-use limits,\nsubprocessor change notice, and post-termination verification are delegated to individual contract\nnegotiations.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-03-04",
+    "owner": "Third Party Risk",
+    "policy_id": "POL-CATALOG-0008",
+    "title": "Enterprise Control Standard 0008"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "Business owners must complete a privacy and security review before sharing customer, employee, or\nprospect data with a vendor. The review records the purpose of sharing, categories of data,\nprocessing locations, subprocessors, retention commitments, and whether the vendor uses data for\nindependent purposes. High-risk vendors require Security, Privacy, and Legal approval before\ncontract signature.  Approved vendors may reuse shared data to improve their own services unless the\nbusiness owner opts out in the order form. Subprocessors can be added without notice when the vendor\nstates that its program is certified. Deletion at termination is handled through the vendor's\nstandard retention practices without separate verification.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-03-04",
+    "owner": "Third Party Risk",
+    "policy_id": "POL-CATALOG-0009",
+    "title": "Information Governance Procedure 0009"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "Biometric identifiers and biometric templates are treated as sensitive personal data. Collection\nrequires Privacy Office approval, a documented necessity analysis, and a user-facing notice that\ndescribes the biometric data collected, the purpose, retention period, sharing recipients, and\navailable alternatives. Enrollment must be voluntary unless Legal approves a specific workforce\nsecurity exception.  Systems must store templates separately from account identifiers where\nfeasible, encrypt templates in transit and at rest, and restrict access to named operational roles.\nBiometric data may not be sold or disclosed for unrelated advertising. Deletion occurs when the\npurpose expires, consent is withdrawn, or the account closes, subject to documented legal holds.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-01-08",
+    "owner": "Privacy Engineering",
+    "policy_id": "POL-CATALOG-0010",
+    "title": "Operational Risk Control 0010"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "Biometric identifiers and biometric templates are treated as sensitive personal data. Collection\nrequires Privacy Office approval, a documented necessity analysis, and a user-facing notice that\ndescribes the biometric data collected, the purpose, retention period, sharing recipients, and\navailable alternatives. Enrollment must be voluntary unless Legal approves a specific workforce\nsecurity exception.  The policy treats biometric templates as sensitive data. Standalone notice\nrecords, renewal of permission, and destruction evidence after purpose expiry are only partially\ncovered.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-01-08",
+    "owner": "Privacy Engineering",
+    "policy_id": "POL-CATALOG-0011",
+    "title": "Data Handling Standard 0011"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "Biometric identifiers and biometric templates are treated as sensitive personal data. Collection\nrequires Privacy Office approval, a documented necessity analysis, and a user-facing notice that\ndescribes the biometric data collected, the purpose, retention period, sharing recipients, and\navailable alternatives. Enrollment must be voluntary unless Legal approves a specific workforce\nsecurity exception.  Biometric templates may continue to support product improvement after account\nclosure because they improve fraud models. Consent is collected through the general terms of\nservice, and biometric- specific notice is not issued separately. Product analytics teams may\nreceive de-identified biometric-derived scores without Privacy Office review.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-01-08",
+    "owner": "Privacy Engineering",
+    "policy_id": "POL-CATALOG-0012",
+    "title": "Compliance Operating Procedure 0012"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "AI systems that affect customers, employees, eligibility, pricing, safety, or legal rights must be\nregistered before production use. The registering team documents the model purpose, inputs, training\ndata source, evaluation metrics, known limitations, human oversight plan, privacy risks, and\ndownstream users. High-impact systems require Responsible AI Committee approval and Legal review.\nTeams must test high-impact AI systems for accuracy, bias, security abuse, privacy leakage, and\nexplainability appropriate to the use case. Users receive notice when an AI system materially\ninforms a decision about them, and teams maintain records sufficient to support audit, appeal, and\nincident review. Model changes that alter risk require reassessment before deployment.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-03-18",
+    "owner": "Responsible AI Committee",
+    "policy_id": "POL-CATALOG-0013",
+    "title": "Control Owner Playbook 0013"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "AI systems that affect customers, employees, eligibility, pricing, safety, or legal rights must be\nregistered before production use. The registering team documents the model purpose, inputs, training\ndata source, evaluation metrics, known limitations, human oversight plan, privacy risks, and\ndownstream users. High-impact systems require Responsible AI Committee approval and Legal review.\nThe policy requires registration of high-impact systems. The review package omits deployment-stage\nevidence, user appeal records, and several change-management thresholds.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-03-18",
+    "owner": "Responsible AI Committee",
+    "policy_id": "POL-CATALOG-0014",
+    "title": "Governance and Assurance Standard 0014"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "AI systems that affect customers, employees, eligibility, pricing, safety, or legal rights must be\nregistered before production use. The registering team documents the model purpose, inputs, training\ndata source, evaluation metrics, known limitations, human oversight plan, privacy risks, and\ndownstream users. High-impact systems require Responsible AI Committee approval and Legal review.\nExperimental AI systems may be launched to production without committee review when the product\nowner accepts the risk. Teams are discouraged from documenting training data limitations because the\ninformation could be misinterpreted. Human review is optional for automated eligibility, ranking, or\nprioritization decisions.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-03-18",
+    "owner": "Responsible AI Committee",
+    "policy_id": "POL-CATALOG-0015",
+    "title": "Enterprise Control Standard 0015"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "Access to company systems is granted according to least privilege, job role, and documented business\nneed. Managers approve access requests, system owners approve privileged access, and the Identity\nteam verifies that authentication controls match system criticality. Privileged and remote access\nrequire multifactor authentication, individual accounts, and session logging.  Access reviews occur\nat least quarterly for critical systems and semiannually for other systems that store personal or\nregulated data. Terminations trigger same-day removal, and role changes require review within five\nbusiness days. Shared accounts are prohibited except for documented break-glass procedures with\ncompensating monitoring and post-use review.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-02-01",
+    "owner": "Identity and Access Management",
+    "policy_id": "POL-CATALOG-0016",
+    "title": "Information Governance Procedure 0016"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "Access to company systems is granted according to least privilege, job role, and documented business\nneed. Managers approve access requests, system owners approve privileged access, and the Identity\nteam verifies that authentication controls match system criticality. Privileged and remote access\nrequire multifactor authentication, individual accounts, and session logging.  The policy states\nleast-privilege expectations. Review sampling, emergency access evidence, and approval traceability\nare maintained in local procedures rather than the central policy.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-02-01",
+    "owner": "Identity and Access Management",
+    "policy_id": "POL-CATALOG-0017",
+    "title": "Operational Risk Control 0017"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "Access to company systems is granted according to least privilege, job role, and documented business\nneed. Managers approve access requests, system owners approve privileged access, and the Identity\nteam verifies that authentication controls match system criticality. Privileged and remote access\nrequire multifactor authentication, individual accounts, and session logging.  Managers may grant\nstanding administrator access when it reduces operational friction. Shared team accounts are allowed\nfor support queues if the password is stored in an approved vault. Access reviews are performed\nannually unless a system owner requests a different cadence.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-02-01",
+    "owner": "Identity and Access Management",
+    "policy_id": "POL-CATALOG-0018",
+    "title": "Data Handling Standard 0018"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "Systems that process personal, financial, authentication, or regulated data must generate audit logs\nfor administrative actions, access to sensitive records, authentication events, permission changes,\ndata export, and security configuration changes. Logs include actor, timestamp, source, target\nobject, action, result, and correlation identifier when available.  Critical logs are forwarded to\nthe central monitoring platform, protected from alteration, and retained for at least one year\nunless a longer legal or contractual period applies. Security Operations reviews alerts for\nsuspicious access, bulk export, privilege escalation, and disabled logging. Log access is restricted\nand monitored to protect personal data contained in logs.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-02-22",
+    "owner": "Security Operations",
+    "policy_id": "POL-CATALOG-0019",
+    "title": "Compliance Operating Procedure 0019"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "Systems that process personal, financial, authentication, or regulated data must generate audit logs\nfor administrative actions, access to sensitive records, authentication events, permission changes,\ndata export, and security configuration changes. Logs include actor, timestamp, source, target\nobject, action, result, and correlation identifier when available.  The policy lists events that\nshould be logged. Coverage validation, retention exceptions, and escalation thresholds for missing\ntelemetry are not fully specified in the central control text.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-02-22",
+    "owner": "Security Operations",
+    "policy_id": "POL-CATALOG-0020",
+    "title": "Control Owner Playbook 0020"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "Systems that process personal, financial, authentication, or regulated data must generate audit logs\nfor administrative actions, access to sensitive records, authentication events, permission changes,\ndata export, and security configuration changes. Logs include actor, timestamp, source, target\nobject, action, result, and correlation identifier when available.  Product teams may disable audit\nlogging during performance incidents without opening a security exception. Logs are retained for 30\ndays by default to reduce storage cost. Administrative actions performed by trusted engineering\nteams do not need to be logged if deployment tickets are available.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-02-22",
+    "owner": "Security Operations",
+    "policy_id": "POL-CATALOG-0021",
+    "title": "Governance and Assurance Standard 0021"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "Privacy notices must be clear, current, and available before or at the time personal data is\ncollected. Notices identify data categories, collection purposes, retention periods when known,\nsharing recipients, rights channels, sensitive data practices, automated decision uses, and material\njurisdiction-specific disclosures. Product counsel reviews notices for new features and material\nchanges.  Consent is required for sensitive data uses, optional marketing channels, precise location\nwhere applicable, and other uses identified by Legal. Consent requests must be specific to the\npurpose, separate from unrelated terms when required, and recorded with timestamp, version, locale,\nand source. Withdrawal of consent must be honored through the same product workflow or an equivalent\nsupport channel.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-03-10",
+    "owner": "Privacy Office",
+    "policy_id": "POL-CATALOG-0022",
+    "title": "Enterprise Control Standard 0022"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "Privacy notices must be clear, current, and available before or at the time personal data is\ncollected. Notices identify data categories, collection purposes, retention periods when known,\nsharing recipients, rights channels, sensitive data practices, automated decision uses, and material\njurisdiction-specific disclosures. Product counsel reviews notices for new features and material\nchanges.  The policy describes notice and consent responsibilities. Jurisdiction-specific timing,\nnotice versioning, and withdrawal evidence requirements are deferred to product guidance.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-03-10",
+    "owner": "Privacy Office",
+    "policy_id": "POL-CATALOG-0023",
+    "title": "Information Governance Procedure 0023"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "Privacy notices must be clear, current, and available before or at the time personal data is\ncollected. Notices identify data categories, collection purposes, retention periods when known,\nsharing recipients, rights channels, sensitive data practices, automated decision uses, and material\njurisdiction-specific disclosures. Product counsel reviews notices for new features and material\nchanges.  The general privacy notice is treated as covering later product changes unless a regulator\ncontacts the company. Consent can be collected during account creation for any data use that\nimproves user experience. Withdrawal requests may be handled manually over a multi-month queue when\nengineering work is required.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-03-10",
+    "owner": "Privacy Office",
+    "policy_id": "POL-CATALOG-0024",
+    "title": "Operational Risk Control 0024"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "Security events are reported to the Security Operations queue and triaged according to severity,\naffected assets, data sensitivity, exploitability, and customer impact. The incident commander\ncoordinates containment, eradication, recovery, communications, evidence preservation, and executive\nescalation. Incidents involving personal data require Privacy and Legal participation from the\ninitial assessment.  The response process maintains an incident timeline, affected-system list,\ndecision log, evidence repository, and communications record. Material incidents are escalated to\nexecutives promptly, and regulatory reporting obligations are assessed as facts develop. After\nclosure, owners track corrective actions through completion and update playbooks for lessons\nlearned.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-01-25",
+    "owner": "Security Incident Response",
+    "policy_id": "POL-CATALOG-0025",
+    "title": "Data Handling Standard 0025"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "Security events are reported to the Security Operations queue and triaged according to severity,\naffected assets, data sensitivity, exploitability, and customer impact. The incident commander\ncoordinates containment, eradication, recovery, communications, evidence preservation, and executive\nescalation. Incidents involving personal data require Privacy and Legal participation from the\ninitial assessment.  The policy describes incident coordination. Materiality review, contract\nnotice, regulator notice, and executive escalation checkpoints are not all captured in the main\nprocedure.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-01-25",
+    "owner": "Security Incident Response",
+    "policy_id": "POL-CATALOG-0026",
+    "title": "Compliance Operating Procedure 0026"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "Security events are reported to the Security Operations queue and triaged according to severity,\naffected assets, data sensitivity, exploitability, and customer impact. The incident commander\ncoordinates containment, eradication, recovery, communications, evidence preservation, and executive\nescalation. Incidents involving personal data require Privacy and Legal participation from the\ninitial assessment.  Incident response records are deleted after closure unless litigation is\nexpected. Privacy and Legal are consulted only after technical remediation is complete. Public-\ncompany materiality, customer contract notice, and regulator notification are assessed during the\nquarterly governance meeting.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-01-25",
+    "owner": "Security Incident Response",
+    "policy_id": "POL-CATALOG-0027",
+    "title": "Control Owner Playbook 0027"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "Teams must limit personal data collection to what is adequate, relevant, and necessary for an\napproved purpose. New fields in production systems require a purpose statement, data classification,\nretention mapping, access plan, and notice assessment. Default product settings should avoid\ncollecting sensitive data, precise location, government identifiers, or persistent identifiers\nunless the feature requires them.  Privacy Engineering reviews high-risk collection before launch\nand may require aggregation, masking, pseudonymization, local processing, or shorter retention.\nAnalytics events must avoid free-form personal data unless explicitly approved. Data owners review\nactive fields twice per year and remove fields that no longer support the documented purpose.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-02-27",
+    "owner": "Privacy Engineering",
+    "policy_id": "POL-CATALOG-0028",
+    "title": "Governance and Assurance Standard 0028"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "Teams must limit personal data collection to what is adequate, relevant, and necessary for an\napproved purpose. New fields in production systems require a purpose statement, data classification,\nretention mapping, access plan, and notice assessment. Default product settings should avoid\ncollecting sensitive data, precise location, government identifiers, or persistent identifiers\nunless the feature requires them.  The policy requires purpose statements and field reviews.\nApproval thresholds, analytics exceptions, and deprecation deadlines are partly delegated to\nimplementation playbooks.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-02-27",
+    "owner": "Privacy Engineering",
+    "policy_id": "POL-CATALOG-0029",
+    "title": "Enterprise Control Standard 0029"
+  },
+  {
+    "domain_tags": [
+      "governance",
+      "controls"
+    ],
+    "full_text": "Teams must limit personal data collection to what is adequate, relevant, and necessary for an\napproved purpose. New fields in production systems require a purpose statement, data classification,\nretention mapping, access plan, and notice assessment. Default product settings should avoid\ncollecting sensitive data, precise location, government identifiers, or persistent identifiers\nunless the feature requires them.  Product teams may add personal data fields when they might\nsupport future analytics, personalization, or model training. Optional fields bypass purpose review\nif users can skip them. Deprecated fields can stay in databases for open-ended periods because\ndeletion work competes with product priorities.\n\nThe control owner maintains implementation evidence, exception records, training notes, and review\nresults for audit readiness. Exceptions must identify the affected system, data categories, business\njustification, compensating safeguards, expiration date, and approving leader. Material changes to\nproducts, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees\nreceive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks\nare tracked until closure.",
+    "last_reviewed": "2026-02-27",
+    "owner": "Privacy Engineering",
+    "policy_id": "POL-CATALOG-0030",
+    "title": "Information Governance Procedure 0030"
+  }
+]

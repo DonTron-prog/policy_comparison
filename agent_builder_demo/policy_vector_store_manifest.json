@@ -1,0 +1,72 @@
+[
+  {
+    "file": "agent_builder_demo/policy_vector_store_files/POL-CATALOG-0002.txt",
+    "policy_id": "POL-CATALOG-0002",
+    "title": "Information Governance Procedure 0002",
+    "owner": "Privacy Office",
+    "last_reviewed": "2026-02-12"
+  },
+  {
+    "file": "agent_builder_demo/policy_vector_store_files/POL-CATALOG-0005.txt",
+    "policy_id": "POL-CATALOG-0005",
+    "title": "Compliance Operating Procedure 0005",
+    "owner": "Security Incident Response",
+    "last_reviewed": "2026-01-20"
+  },
+  {
+    "file": "agent_builder_demo/policy_vector_store_files/POL-CATALOG-0008.txt",
+    "policy_id": "POL-CATALOG-0008",
+    "title": "Enterprise Control Standard 0008",
+    "owner": "Third Party Risk",
+    "last_reviewed": "2026-03-04"
+  },
+  {
+    "file": "agent_builder_demo/policy_vector_store_files/POL-CATALOG-0011.txt",
+    "policy_id": "POL-CATALOG-0011",
+    "title": "Data Handling Standard 0011",
+    "owner": "Privacy Engineering",
+    "last_reviewed": "2026-01-08"
+  },
+  {
+    "file": "agent_builder_demo/policy_vector_store_files/POL-CATALOG-0014.txt",
+    "policy_id": "POL-CATALOG-0014",
+    "title": "Governance and Assurance Standard 0014",
+    "owner": "Responsible AI Committee",
+    "last_reviewed": "2026-03-18"
+  },
+  {
+    "file": "agent_builder_demo/policy_vector_store_files/POL-CATALOG-0017.txt",
+    "policy_id": "POL-CATALOG-0017",
+    "title": "Operational Risk Control 0017",
+    "owner": "Identity and Access Management",
+    "last_reviewed": "2026-02-01"
+  },
+  {
+    "file": "agent_builder_demo/policy_vector_store_files/POL-CATALOG-0020.txt",
+    "policy_id": "POL-CATALOG-0020",
+    "title": "Control Owner Playbook 0020",
+    "owner": "Security Operations",
+    "last_reviewed": "2026-02-22"
+  },
+  {
+    "file": "agent_builder_demo/policy_vector_store_files/POL-CATALOG-0023.txt",
+    "policy_id": "POL-CATALOG-0023",
+    "title": "Information Governance Procedure 0023",
+    "owner": "Privacy Office",
+    "last_reviewed": "2026-03-10"
+  },
+  {
+    "file": "agent_builder_demo/policy_vector_store_files/POL-CATALOG-0026.txt",
+    "policy_id": "POL-CATALOG-0026",
+    "title": "Compliance Operating Procedure 0026",
+    "owner": "Security Incident Response",
+    "last_reviewed": "2026-01-25"
+  },
+  {
+    "file": "agent_builder_demo/policy_vector_store_files/POL-CATALOG-0029.txt",
+    "policy_id": "POL-CATALOG-0029",
+    "title": "Enterprise Control Standard 0029",
+    "owner": "Privacy Engineering",
+    "last_reviewed": "2026-02-27"
+  }
+]

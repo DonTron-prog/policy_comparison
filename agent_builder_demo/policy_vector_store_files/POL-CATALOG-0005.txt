@@ -1,0 +1,21 @@
+Policy ID: POL-CATALOG-0005
+Title: Compliance Operating Procedure 0005
+Owner: Security Incident Response
+Domain tags: governance, controls
+Last reviewed: 2026-01-20
+
+Policy text:
+Security and privacy incidents are triaged within 24 hours of discovery by the incident commander,
+privacy counsel, and the affected system owner. The team determines whether personal data, regulated
+data, or customer commitments are implicated, preserves evidence, and records the decision in the
+incident case file. Potentially reportable breaches are escalated to Legal and Privacy immediately.
+The policy identifies the escalation team and case file expectations. The external notice clock,
+regulator routing, and customer-message approval sequence are handled through ad hoc legal
+direction.
+
+The control owner maintains implementation evidence, exception records, training notes, and review
+results for audit readiness. Exceptions must identify the affected system, data categories, business
+justification, compensating safeguards, expiration date, and approving leader. Material changes to
+products, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees
+receive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks
+are tracked until closure.

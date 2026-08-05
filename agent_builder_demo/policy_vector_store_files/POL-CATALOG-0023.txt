@@ -1,0 +1,20 @@
+Policy ID: POL-CATALOG-0023
+Title: Information Governance Procedure 0023
+Owner: Privacy Office
+Domain tags: governance, controls
+Last reviewed: 2026-03-10
+
+Policy text:
+Privacy notices must be clear, current, and available before or at the time personal data is
+collected. Notices identify data categories, collection purposes, retention periods when known,
+sharing recipients, rights channels, sensitive data practices, automated decision uses, and material
+jurisdiction-specific disclosures. Product counsel reviews notices for new features and material
+changes.  The policy describes notice and consent responsibilities. Jurisdiction-specific timing,
+notice versioning, and withdrawal evidence requirements are deferred to product guidance.
+
+The control owner maintains implementation evidence, exception records, training notes, and review
+results for audit readiness. Exceptions must identify the affected system, data categories, business
+justification, compensating safeguards, expiration date, and approving leader. Material changes to
+products, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees
+receive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks
+are tracked until closure.

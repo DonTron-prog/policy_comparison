@@ -1,0 +1,20 @@
+Policy ID: POL-CATALOG-0014
+Title: Governance and Assurance Standard 0014
+Owner: Responsible AI Committee
+Domain tags: governance, controls
+Last reviewed: 2026-03-18
+
+Policy text:
+AI systems that affect customers, employees, eligibility, pricing, safety, or legal rights must be
+registered before production use. The registering team documents the model purpose, inputs, training
+data source, evaluation metrics, known limitations, human oversight plan, privacy risks, and
+downstream users. High-impact systems require Responsible AI Committee approval and Legal review.
+The policy requires registration of high-impact systems. The review package omits deployment-stage
+evidence, user appeal records, and several change-management thresholds.
+
+The control owner maintains implementation evidence, exception records, training notes, and review
+results for audit readiness. Exceptions must identify the affected system, data categories, business
+justification, compensating safeguards, expiration date, and approving leader. Material changes to
+products, vendors, data flows, or legal obligations trigger an out-of-cycle review. Employees
+receive role-appropriate guidance, control metrics are reviewed by management, and unresolved risks
+are tracked until closure.
