@@ -191,6 +191,8 @@ def experiment(
     progress: Callable[[int, int], None] | None = None,
     **predict_kwargs: Any,
 ) -> tuple[int, int, int, float, float | None]:
+    if not isinstance(note, str) or not note.strip():
+        raise ValueError("NOTE must state a nonblank experiment hypothesis")
     rows = load_jsonl(data_path)
     validate_examples(rows, labeled=True)
     history = result_history(results_path)

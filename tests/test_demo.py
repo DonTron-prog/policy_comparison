@@ -5,6 +5,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import tempfile
 import unittest
 from collections import Counter
@@ -57,21 +58,44 @@ def private_fixture(row: dict, severity: str, index: int) -> dict:
 
 class DemoTests(unittest.TestCase):
     def test_dataset_shape_balance_and_compact_schema(self) -> None:
-        expected = {"train": 32, "dev": 16, "holdout": 16}
+        expected = {"train": 32, "dev": 32, "holdout": 32}
         all_ids: set[str] = set()
+        policy_texts: set[str] = set()
+        split_rows: dict[str, list[dict]] = {}
         for split, count in expected.items():
             rows = runner.load_jsonl(ROOT / f"data/{split}.jsonl")
+            split_rows[split] = rows
             self.assertEqual(len(rows), count)
             runner.validate_examples(rows, labeled=split != "holdout")
             ids = [row["id"] for row in rows]
             self.assertEqual(len(ids), len(set(ids)))
-            self.assertTrue(all(identifier.startswith("ex-") for identifier in ids))
+            self.assertTrue(all(re.fullmatch(r"ex-[0-9a-f]{32}", identifier) for identifier in ids))
             self.assertFalse(all_ids.intersection(ids))
             all_ids.update(ids)
+            texts = [row["policy"]["text"] for row in rows]
+            self.assertEqual(len(texts), len(set(texts)))
+            self.assertFalse(policy_texts.intersection(texts))
+            policy_texts.update(texts)
             if split == "holdout":
                 self.assertTrue(all("severity" not in row and "rationale" not in row for row in rows))
             else:
                 self.assertEqual(Counter(row["severity"] for row in rows), {label: count // 4 for label in runner.SEVERITIES})
+
+        dev_families: dict[tuple[str, str], list[dict]] = {}
+        for row in split_rows["dev"]:
+            key = (row["regulation"]["title"], row["regulation"]["text"])
+            dev_families.setdefault(key, []).append(row)
+        self.assertEqual(len(dev_families), 8)
+        for family in dev_families.values():
+            self.assertEqual(len(family), 4)
+            self.assertEqual({row["severity"] for row in family}, set(runner.SEVERITIES))
+
+        holdout_families = Counter(
+            (row["regulation"]["title"], row["regulation"]["text"])
+            for row in split_rows["holdout"]
+        )
+        self.assertEqual(len(holdout_families), 8)
+        self.assertEqual(set(holdout_families.values()), {4})
 
     def test_predict_rows_strips_labels_and_uses_injected_client(self) -> None:
         source = runner.load_jsonl(ROOT / "data/dev.jsonl")[:2]
@@ -113,14 +137,14 @@ class DemoTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             ledger = Path(directory) / "results.tsv"
             runner.append_result(ledger, 1, accuracy, correct, total, "line\nbreak")
-            runner.append_result(ledger, 2, 0.75, 12, 16, "second")
+            runner.append_result(ledger, 2, 0.75, 24, 32, "second")
             lines = ledger.read_text(encoding="utf-8").splitlines()
             self.assertEqual(lines[0], "experiment\taccuracy\tcorrect\ttotal\tnote")
             self.assertEqual([item[0] for item in runner.result_history(ledger)], [1, 2])
             self.assertEqual(len(lines), 3)
             self.assertEqual(len(lines[1].split("\t")), 5)
             with self.assertRaises(ValueError):
-                runner.append_result(ledger, 4, 1.0, 16, 16, "skipped number")
+                runner.append_result(ledger, 4, 1.0, 32, 32, "skipped number")
 
     def test_experiment_numbering_progress_output_and_note(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -140,25 +164,49 @@ class DemoTests(unittest.TestCase):
             }
             first = runner.experiment(note="baseline", **kwargs)
             second = runner.experiment(note="changed prompt", **kwargs)
-            self.assertEqual(starts, [(1, 16), (2, 16)])
-            self.assertEqual(progress[:2], [(1, 16), (2, 16)])
-            self.assertEqual(progress[-1], (16, 16))
-            self.assertEqual(len(progress), 32)
+            self.assertEqual(starts, [(1, 32), (2, 32)])
+            self.assertEqual(progress[:2], [(1, 32), (2, 32)])
+            self.assertEqual(progress[-1], (32, 32))
+            self.assertEqual(len(progress), 64)
             self.assertEqual([item[0] for item in runner.result_history(ledger)], [1, 2])
             self.assertIn("\tbaseline", ledger.read_text(encoding="utf-8"))
             text = runner.format_result(*second)
-            self.assertRegex(text, r"^Experiment 2: \d+/16 correct — \d+\.\d% \(change from previous: [+-]\d+\.\d pp\)$")
-            self.assertEqual(len(output.read_text(encoding="utf-8").splitlines()), 16)
+            self.assertRegex(text, r"^Experiment 2: \d+/32 correct — \d+\.\d% \(change from previous: [+-]\d+\.\d pp\)$")
+            self.assertEqual(len(output.read_text(encoding="utf-8").splitlines()), 32)
+
+    def test_blank_note_rejected_before_data_client_or_mutation(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            ledger = root / "results.tsv"
+            output = root / "predictions.jsonl"
+            classifier = mock.Mock(return_value="NONE")
+            client_factory = mock.Mock(return_value=object())
+            with mock.patch.object(runner, "load_jsonl") as load:
+                for note in ("", "   ", "\t\n"):
+                    with self.assertRaisesRegex(ValueError, "NOTE.*nonblank"):
+                        runner.experiment(
+                            data_path=ROOT / "data/dev.jsonl",
+                            output_path=output,
+                            results_path=ledger,
+                            note=note,
+                            classifier=classifier,
+                            client_factory=client_factory,
+                        )
+            load.assert_not_called()
+            classifier.assert_not_called()
+            client_factory.assert_not_called()
+            self.assertFalse(ledger.exists())
+            self.assertFalse(output.exists())
 
     def test_experiment_cli_presents_start_progress_and_change(self) -> None:
         captured: dict[str, object] = {}
 
         def fake_experiment(**kwargs):
             captured.update(kwargs)
-            kwargs["start"](3, 16)
-            for done in range(1, 17):
-                kwargs["progress"](done, 16)
-            return 3, 12, 16, 0.75, 0.5
+            kwargs["start"](3, 32)
+            for done in range(1, 33):
+                kwargs["progress"](done, 32)
+            return 3, 24, 32, 0.75, 0.5
 
         stdout = io.StringIO()
         with mock.patch.object(runner, "experiment", side_effect=fake_experiment), \
@@ -167,9 +215,9 @@ class DemoTests(unittest.TestCase):
             self.assertEqual(runner.main(), 0)
         self.assertEqual(captured["note"], "prompt update")
         self.assertEqual(stdout.getvalue().splitlines(), [
-            "Starting experiment 3: 16 calls",
-            "." * 16,
-            "Experiment 3: 12/16 correct — 75.0% (change from previous: +25.0 pp)",
+            "Starting experiment 3: 32 calls",
+            "." * 32,
+            "Experiment 3: 24/32 correct — 75.0% (change from previous: +25.0 pp)",
         ])
 
     def test_azure_settings_and_lazy_client_construction(self) -> None:
