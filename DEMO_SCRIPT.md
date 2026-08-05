@@ -1,6 +1,6 @@
 # Presenter script
 
-Before the audience arrives, open two terminal tabs at the repository root and label them **Research** and **Judge**. The public split sizes are train=32, dev=32, and holdout=32. Rehearse with the intended model; if the default remains too easy, select a smaller deployed model with `AZURE_AI_MODEL_DEPLOYMENT` before the baseline and keep it fixed in both tabs through the final measurement.
+Open **Research** and **Judge** terminal tabs at the repository root. Choose the Azure deployment before beginning and keep it fixed. The public split sizes are train=32, dev=32, and holdout=32.
 
 ## 1. Beginning measurement — Judge tab
 
@@ -11,32 +11,28 @@ make test
 make holdout-baseline
 ```
 
-Explain that the judge reads external private gold, prints only an aggregate baseline, and records no row predictions. The holdout is measured only now and once at the end—not after every experiment.
+Explain that the operator-only judge pairs external private gold with public label-free rows, prints only an aggregate baseline, and saves no row predictions. Holdout is measured only now and once at the end.
 
-## 2. Research loop — Research tab
-
-Paste this prompt into the coding agent:
-
-> Read `program.md` and improve `solution.py` to maximize development accuracy. Run experiments, learn from the results, and keep the best solution. Modify only `solution.py`.
-
-Show a training example, then let the agent experiment:
+## 2. Externally orchestrated research — Research tab
 
 ```bash
-make show-example
-make experiment
-make experiment NOTE="description"
+./autoresearch.sh 5
 ```
 
-NOTE is optional and is recorded in `results.tsv`. Mistakes and regressions are useful measurements; the agent can keep or revert work based on aggregate development accuracy. Each development experiment evaluates 32 rows. The starter makes 32 serial Azure calls; retries or multiple calls add latency, token use, and cost.
+There is no agent launch prompt to paste. OpenCode automatically reads `AGENTS.md`; the shell starts a fresh noninteractive OpenCode turn for every trial. If `results.tsv` is empty, it first records one unchanged control baseline itself.
 
-Explain the exact four labels: `NONE` means the regulation does not apply; `LOW` means it applies and the policy is aligned; `MEDIUM` means a material requirement is missing; and `HIGH` means the policy directly conflicts. The agent may change only `solution.py`; `runner.py` strips labels, validates complete string predictions for all 32 rows, scores exact matches on dev, and appends `results.tsv`.
+Every fresh turn reads the labeled training set, current solution, and aggregate ledger, writes exactly one hypothesis line to `.demo/hypothesis.txt`, rewrites `solution.py` once, and stops without evaluation. The shell then validates the transaction and invokes `experiment.sh` exactly once itself. A strict improvement is kept; a tie or regression restores the previous solution while preserving the valid measurement row.
 
-Review the measurements and candidate diff:
+Show the ledger and selected diff after the loop:
 
 ```bash
 cat results.tsv
 git diff -- solution.py
 ```
+
+Each development evaluation covers 32 rows serially. A narrow evaluator proxy permits only `client.responses.create` and rejects a second Responses request per row, so there are at most 32 model requests per trial. This guardrail is not a security sandbox; candidate Python is trusted to follow `AGENTS.md`. Mistakes are expected and safely recorded because evaluation and selection belong to the outer shell.
+
+The exact labels are `NONE` (not applicable), `LOW` (applicable and aligned), `MEDIUM` (material requirement missing), and `HIGH` (direct conflict). `runner.py` strips labels before classification and exposes only aggregate development accuracy to the research process.
 
 ## 3. Final measurement — Judge tab
 
@@ -44,6 +40,4 @@ git diff -- solution.py
 make holdout-final
 ```
 
-Point out the baseline, final, and delta—not individual holdout answers. With the starter's single-call classifier this final evaluation also makes 32 Azure calls. This is a teaching boundary, not a sandbox: all processes share the presenter account, so real confidential evaluation needs OS/container isolation. Do not imply that synthetic benchmark accuracy is legal assurance.
-
-To rehearse again, run `make reset`.
+Point out baseline, final, and delta—not individual holdout answers. This is a synthetic teaching demo, not legal assurance or a security sandbox. To rehearse again after the final measurement, run `make reset`.

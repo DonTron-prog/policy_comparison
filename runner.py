@@ -18,6 +18,36 @@ PREDICTIONS_PATH = Path(".demo/dev_predictions.jsonl")
 RESULTS_PATH = Path("results.tsv")
 
 
+class EvaluatorError(RuntimeError):
+    """Raised when a classifier violates an evaluator-enforced contract."""
+
+
+class _OneCallResponses:
+    """Narrow evaluator guardrail exposing only one Responses create call."""
+
+    __slots__ = ("__create", "__called")
+
+    def __init__(self, create: Callable[..., Any]) -> None:
+        self.__create = create
+        self.__called = False
+
+    def create(self, *args: Any, **kwargs: Any) -> Any:
+        if self.__called:
+            raise EvaluatorError("classifier exceeded the one Responses request per row limit")
+        self.__called = True
+        return self.__create(*args, **kwargs)
+
+
+class _OneCallClient:
+    """Public classifier surface: ``client.responses.create(...)`` only."""
+
+    __slots__ = ("responses",)
+
+    def __init__(self, client: Any) -> None:
+        # Resolve responses lazily so a zero-request heuristic needs no client API.
+        self.responses = _OneCallResponses(lambda *args, **kwargs: client.responses.create(*args, **kwargs))
+
+
 def load_jsonl(path: Path) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     with path.open(encoding="utf-8") as handle:
@@ -115,7 +145,8 @@ def predict_rows(
     chosen_model = model or default_model
     predictions = []
     for index, row in enumerate(rows, 1):
-        prediction = classifier(client, chosen_model, strip_labels(row))
+        row_client = _OneCallClient(client)
+        prediction = classifier(row_client, chosen_model, strip_labels(row))
         if type(prediction) is not str:
             raise ValueError("classifier returned invalid prediction")
         predictions.append({"id": row["id"], "prediction": prediction})
@@ -191,6 +222,8 @@ def experiment(
     progress: Callable[[int, int], None] | None = None,
     **predict_kwargs: Any,
 ) -> tuple[int, int, int, float, float | None]:
+    if type(note) is not str or not note.strip():
+        raise ValueError("experiment note must be nonblank")
     rows = load_jsonl(data_path)
     validate_examples(rows, labeled=True)
     history = result_history(results_path)
@@ -210,7 +243,7 @@ def main() -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("show-example")
     run = sub.add_parser("experiment")
-    run.add_argument("--note", default="")
+    run.add_argument("--note", required=True)
     args = parser.parse_args()
     try:
         if args.command == "show-example":

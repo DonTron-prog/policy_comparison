@@ -6,6 +6,8 @@ import io
 import json
 import os
 import re
+import subprocess
+import sys
 import tempfile
 import unittest
 from collections import Counter
@@ -99,13 +101,18 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(len(holdout_families), 8)
         self.assertEqual(set(holdout_families.values()), {4})
 
-    def test_predict_rows_strips_labels_and_uses_injected_client(self) -> None:
+    def test_predict_rows_strips_labels_and_exposes_only_responses(self) -> None:
         source = runner.load_jsonl(ROOT / "data/dev.jsonl")[:2]
         seen: list[dict] = []
-        client = object()
+        client = type("Client", (), {"marker": "hidden", "chat": object()})()
 
         def classify(actual_client, model, example):
-            self.assertIs(actual_client, client)
+            self.assertIsNot(actual_client, client)
+            self.assertFalse(hasattr(actual_client, "marker"))
+            self.assertFalse(hasattr(actual_client, "chat"))
+            self.assertFalse(hasattr(actual_client, "_client"))
+            self.assertFalse(hasattr(actual_client.responses, "chat"))
+            self.assertFalse(hasattr(actual_client.responses, "_responses"))
             self.assertEqual(model, "offline-model")
             self.assertNotIn("severity", example)
             self.assertNotIn("rationale", example)
@@ -182,24 +189,230 @@ class DemoTests(unittest.TestCase):
             self.assertRegex(text, r"^Experiment 2: \d+/32 correct — \d+\.\d% \(change from previous: [+-]\d+\.\d pp\)$")
             self.assertEqual(len(output.read_text(encoding="utf-8").splitlines()), 32)
 
-    def test_blank_note_is_accepted_recorded_and_does_not_block_calls(self) -> None:
+    def test_blank_note_is_rejected_before_data_client_or_mutation(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             ledger = root / "results.tsv"
             output = root / "predictions.jsonl"
             classifier = mock.Mock(return_value="NONE")
-            result = runner.experiment(
-                data_path=ROOT / "data/dev.jsonl",
-                output_path=output,
-                results_path=ledger,
-                note="",
-                client=object(),
-                classifier=classifier,
+            with mock.patch.object(runner, "load_jsonl") as load:
+                with self.assertRaisesRegex(ValueError, "note must be nonblank"):
+                    runner.experiment(
+                        data_path=ROOT / "missing.jsonl",
+                        output_path=output,
+                        results_path=ledger,
+                        note="  \t ",
+                        classifier=classifier,
+                        client_factory=mock.Mock(),
+                    )
+            load.assert_not_called()
+            classifier.assert_not_called()
+            self.assertFalse(ledger.exists())
+            self.assertFalse(output.exists())
+
+    def test_second_responses_request_for_a_row_is_rejected(self) -> None:
+        class Responses:
+            def __init__(self):
+                self.calls = 0
+
+            def create(self, **kwargs):
+                self.calls += 1
+                return object()
+
+        responses = Responses()
+        client = type("Client", (), {"responses": responses})()
+
+        def classify(actual_client, model, example):
+            actual_client.responses.create(model=model)
+            actual_client.responses.create(model=model)
+            return "ANY_STRING"
+
+        with self.assertRaisesRegex(runner.EvaluatorError, "one Responses request per row"):
+            runner.predict_rows(
+                runner.load_jsonl(ROOT / "data/dev.jsonl")[:1],
+                client=client,
+                classifier=classify,
             )
-            self.assertEqual(result[0], 1)
-            self.assertEqual(classifier.call_count, 32)
-            self.assertTrue(ledger.read_text(encoding="utf-8").splitlines()[1].endswith("\t"))
-            self.assertEqual(len(output.read_text(encoding="utf-8").splitlines()), 32)
+        self.assertEqual(responses.calls, 1)
+
+    def test_zero_responses_requests_and_generic_prediction_are_allowed(self) -> None:
+        source = runner.load_jsonl(ROOT / "data/dev.jsonl")[:1]
+        predictions = runner.predict_rows(
+            source,
+            client=object(),
+            classifier=lambda client, model, row: "GENERIC_PREDICTION",
+        )
+        self.assertEqual(predictions, [{"id": source[0]["id"], "prediction": "GENERIC_PREDICTION"}])
+
+    def test_shell_syntax_and_experiment_argument_validation(self) -> None:
+        for script in ("experiment.sh", "autoresearch.sh"):
+            completed = subprocess.run(
+                ["bash", "-n", str(ROOT / script)], capture_output=True, text=True, check=False
+            )
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+        for arguments in ([], ["   "], ["hypothesis: one", "extra"]):
+            completed = subprocess.run(
+                [str(ROOT / "experiment.sh"), *arguments],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(completed.returncode, 2)
+            self.assertIn("usage:", completed.stderr)
+
+    def test_autoresearch_fake_outer_loop_keeps_then_reverts(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "repo"
+            root.mkdir()
+            (root / ".venv/bin").mkdir(parents=True)
+            for name in ("autoresearch.sh", "experiment.sh", "runner.py"):
+                (root / name).write_bytes((ROOT / name).read_bytes())
+            (root / "AGENTS.md").write_text("Follow one trial.\n", encoding="utf-8")
+            (root / "program.md").write_text("One trial.\n", encoding="utf-8")
+            (root / ".gitignore").write_text("__pycache__/\n.demo/\n", encoding="utf-8")
+            (root / "solution.py").write_text(
+                "def classify(client, model, example):\n    return 'NONE'\n", encoding="utf-8"
+            )
+            (root / "results.tsv").write_text(runner.RESULTS_HEADER + "\n", encoding="utf-8")
+
+            real_python = Path(sys.executable)
+            fake_python = root / ".venv/bin/python"
+            fake_python.write_text(
+                "#!/usr/bin/env bash\n"
+                "set -euo pipefail\n"
+                "if [[ ${1:-} == runner.py ]]; then\n"
+                "  rows=$(( $(wc -l < results.tsv) - 1 )); number=$((rows + 1))\n"
+                "  if (( number == 1 )); then score=0.5000; correct=16; "
+                "elif (( number == 2 )); then score=0.7500; correct=24; "
+                "else score=0.5938; correct=19; fi\n"
+                "  note=${4:-fake}; printf '%s\\t%s\\t%s\\t32\\t%s\\n' "
+                "\"$number\" \"$score\" \"$correct\" \"$note\" >> results.tsv\n"
+                "  exit 0\n"
+                "fi\n"
+                f"exec {real_python!s} \"$@\"\n",
+                encoding="utf-8",
+            )
+            fake_opencode = Path(directory) / "opencode"
+            fake_opencode.write_text(
+                "#!/usr/bin/env bash\n"
+                "set -euo pipefail\n"
+                "root=$3\n"
+                "mkdir -p \"$root/.demo\"\n"
+                "number=$(( $(grep -c '^# fake candidate' \"$root/solution.py\" || true) + 1 ))\n"
+                "printf '\\n# fake candidate %s\\n' \"$number\" >> \"$root/solution.py\"\n"
+                "printf 'hypothesis: fake candidate %s\\n' \"$number\" > \"$root/.demo/hypothesis.txt\"\n",
+                encoding="utf-8",
+            )
+            for path in (root / "autoresearch.sh", root / "experiment.sh", fake_python, fake_opencode):
+                path.chmod(0o755)
+
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            subprocess.run(["git", "config", "user.email", "test@example.invalid"], cwd=root, check=True)
+            subprocess.run(["git", "config", "user.name", "Test"], cwd=root, check=True)
+            subprocess.run(["git", "add", "."], cwd=root, check=True)
+            subprocess.run(["git", "commit", "-qm", "fixture"], cwd=root, check=True)
+            completed = subprocess.run(
+                ["./autoresearch.sh", "2"],
+                cwd=root,
+                env={**os.environ, "OPENCODE_BIN": str(fake_opencode)},
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+            self.assertIn("trial 1 keep", completed.stdout)
+            self.assertIn("trial 2 revert", completed.stdout)
+            ledger_lines = (root / "results.tsv").read_text(encoding="utf-8").splitlines()
+            self.assertEqual(len(ledger_lines), 4)  # header + baseline + one row per turn
+            self.assertTrue(ledger_lines[1].endswith("\thypothesis: unchanged control baseline"))
+            self.assertTrue(ledger_lines[2].endswith("\thypothesis: fake candidate 1"))
+            self.assertTrue(ledger_lines[3].endswith("\thypothesis: fake candidate 2"))
+            selected = (root / "solution.py").read_text(encoding="utf-8")
+            self.assertIn("# fake candidate 1", selected)
+            self.assertNotIn("# fake candidate 2", selected)
+
+    def test_autoresearch_rejects_staged_changes_at_start(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "repo"
+            root.mkdir()
+            (root / ".venv/bin").mkdir(parents=True)
+            (root / "autoresearch.sh").write_bytes((ROOT / "autoresearch.sh").read_bytes())
+            (root / "autoresearch.sh").chmod(0o755)
+            (root / ".venv/bin/python").write_text(
+                f"#!/usr/bin/env bash\nexec {sys.executable} \"$@\"\n", encoding="utf-8"
+            )
+            (root / ".venv/bin/python").chmod(0o755)
+            (root / "solution.py").write_text("baseline\n", encoding="utf-8")
+            (root / "results.tsv").write_text(runner.RESULTS_HEADER + "\n", encoding="utf-8")
+            (root / ".gitignore").write_text(".venv/\n.demo/\n", encoding="utf-8")
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            subprocess.run(["git", "config", "user.email", "test@example.invalid"], cwd=root, check=True)
+            subprocess.run(["git", "config", "user.name", "Test"], cwd=root, check=True)
+            subprocess.run(["git", "add", "."], cwd=root, check=True)
+            subprocess.run(["git", "commit", "-qm", "fixture"], cwd=root, check=True)
+            (root / "solution.py").write_text("staged candidate\n", encoding="utf-8")
+            subprocess.run(["git", "add", "solution.py"], cwd=root, check=True)
+
+            completed = subprocess.run(
+                ["./autoresearch.sh", "1"],
+                cwd=root,
+                env={**os.environ, "OPENCODE_BIN": "/bin/true"},
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(completed.returncode, 0)
+            self.assertIn("staged changes are not allowed", completed.stderr)
+
+    def test_autoresearch_nonzero_opencode_restores_solution_and_ledger(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "repo"
+            root.mkdir()
+            (root / ".venv/bin").mkdir(parents=True)
+            (root / "autoresearch.sh").write_bytes((ROOT / "autoresearch.sh").read_bytes())
+            (root / "autoresearch.sh").chmod(0o755)
+            (root / ".venv/bin/python").write_text(
+                f"#!/usr/bin/env bash\nexec {sys.executable} \"$@\"\n", encoding="utf-8"
+            )
+            (root / ".venv/bin/python").chmod(0o755)
+            solution_before = b"selected solution\n"
+            ledger_before = (
+                runner.RESULTS_HEADER + "\n1\t0.5000\t16\t32\tcontrol baseline\n"
+            ).encode()
+            (root / "solution.py").write_bytes(solution_before)
+            (root / "results.tsv").write_bytes(ledger_before)
+            (root / ".gitignore").write_text(".venv/\n.demo/\n", encoding="utf-8")
+            fake_opencode = Path(directory) / "opencode"
+            fake_opencode.write_text(
+                "#!/usr/bin/env bash\n"
+                "root=$3\n"
+                "printf 'broken candidate\\n' > \"$root/solution.py\"\n"
+                "printf 'corrupt\\n' >> \"$root/results.tsv\"\n"
+                "mkdir -p \"$root/.demo\"\n"
+                "printf 'failed hypothesis\\n' > \"$root/.demo/hypothesis.txt\"\n"
+                "exit 7\n",
+                encoding="utf-8",
+            )
+            fake_opencode.chmod(0o755)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            subprocess.run(["git", "config", "user.email", "test@example.invalid"], cwd=root, check=True)
+            subprocess.run(["git", "config", "user.name", "Test"], cwd=root, check=True)
+            subprocess.run(["git", "add", "."], cwd=root, check=True)
+            subprocess.run(["git", "commit", "-qm", "fixture"], cwd=root, check=True)
+
+            completed = subprocess.run(
+                ["./autoresearch.sh", "1"],
+                cwd=root,
+                env={**os.environ, "OPENCODE_BIN": str(fake_opencode)},
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(completed.returncode, 0)
+            self.assertIn("exited with status 7", completed.stderr)
+            self.assertEqual((root / "solution.py").read_bytes(), solution_before)
+            self.assertEqual((root / "results.tsv").read_bytes(), ledger_before)
 
     def test_experiment_cli_presents_start_progress_and_change(self) -> None:
         captured: dict[str, object] = {}

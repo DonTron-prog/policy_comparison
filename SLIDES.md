@@ -74,30 +74,33 @@ The program must reason across the whole supplied text, not rely on a single neg
 - The classifier returns one string for every row; scoring uses exact string match.
 - Dev accuracy guides experiments; holdout is revealed only at the beginning and end.
 - With the starter's single-call classifier, one development experiment makes **32 Azure calls**.
-- Calls are serial in this demo; retries or multiple calls increase latency and token cost.
+- Calls are serial; evaluator infrastructure enforces at most one Responses request per row.
 
 **Presenter note:** budget enough Azure quota, time, and cost for the planned number of trials.
 
 ---
 
-## Slide 5 — An open AutoResearch loop
+## Slide 5 — An externally orchestrated AutoResearch loop
 
 ```text
-edit solution.py
+autoresearch.sh
        │
        ▼
-make experiment
+fresh OpenCode turn
        │
        ▼
-measure exact-match accuracy
+one hypothesis file → one solution.py edit → stop
        │
        ▼
-keep or revert ───────────► repeat
+shell validation → experiment.sh once → ledger row
+       │
+       ▼
+shell keep/revert ───────────► next fresh turn
 ```
 
-- Explore prompts, examples, decomposition, heuristics, parsing, retries, or multiple calls.
-- Mistakes and regressions produce useful evidence for the next iteration.
-- NOTE is optional: `make experiment NOTE="description"` records context in the ledger.
+- `AGENTS.md` supplies mandatory project rules to every OpenCode turn.
+- OpenCode never evaluates; the outer shell owns the sole test and ledger append after each turn.
+- Mistakes and regressions remain in the ledger while the shell restores the selected solution.
 - Only `solution.py` changes; evaluator, data, and model deployment stay fixed.
 
 ---
@@ -117,4 +120,4 @@ Run the final holdout evaluation once, then show aggregate baseline, final, and 
 
 > Development performance shows whether a program improved on examples used for research. Holdout performance tests whether that improvement generalized.
 
-**Closing caveat:** this is a synthetic compliance-triage demonstration—not legal advice, a security sandbox, or evidence of production accuracy.
+**Closing caveat:** this is a synthetic compliance-triage demonstration—not legal advice, a security sandbox, or evidence of production accuracy. The one-call evaluator proxy is a guardrail for trusted candidate Python, not adversarial isolation.
