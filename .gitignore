@@ -1,16 +1,25 @@
-# Python caches and environments
+# Python
 __pycache__/
 *.py[cod]
 .venv/
 venv/
 
-# Local configuration and credentials
+# Credentials and local configuration
 .env
 .env.*
 !.env.example
+*.pem
+*.key
 
-# Generated experiment artifacts
+# Runtime and experiment artifacts
+autoresearch/cache/
 autoresearch/outputs/*
-!autoresearch/outputs/.gitkeep
 autoresearch/runs/*
-!autoresearch/runs/.gitkeep
+exports/
+*.tmp
+
+# Private/label-bearing holdout names (the unlabeled input is intentionally tracked)
+data/v2/hidden_gold*
+data/v2/source/
+data/v2/*provenance*
+data/v2/*mapping*

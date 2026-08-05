@@ -6,16 +6,16 @@ This demo turns Sri Chitluri's PoC into a simple OpenAI Agent Builder workflow.
 
 Upload these 10 files to a new vector store, for example named **Policy Impact Demo Policies**:
 
-- `policy_comparison/agent_builder_demo/policy_vector_store_files/POL-CATALOG-0002.txt`
-- `policy_comparison/agent_builder_demo/policy_vector_store_files/POL-CATALOG-0005.txt`
-- `policy_comparison/agent_builder_demo/policy_vector_store_files/POL-CATALOG-0008.txt`
-- `policy_comparison/agent_builder_demo/policy_vector_store_files/POL-CATALOG-0011.txt`
-- `policy_comparison/agent_builder_demo/policy_vector_store_files/POL-CATALOG-0014.txt`
-- `policy_comparison/agent_builder_demo/policy_vector_store_files/POL-CATALOG-0017.txt`
-- `policy_comparison/agent_builder_demo/policy_vector_store_files/POL-CATALOG-0020.txt`
-- `policy_comparison/agent_builder_demo/policy_vector_store_files/POL-CATALOG-0023.txt`
-- `policy_comparison/agent_builder_demo/policy_vector_store_files/POL-CATALOG-0026.txt`
-- `policy_comparison/agent_builder_demo/policy_vector_store_files/POL-CATALOG-0029.txt`
+- `policy_comparison/demos/agent_builder/policy_vector_store_files/POL-CATALOG-0002.txt`
+- `policy_comparison/demos/agent_builder/policy_vector_store_files/POL-CATALOG-0005.txt`
+- `policy_comparison/demos/agent_builder/policy_vector_store_files/POL-CATALOG-0008.txt`
+- `policy_comparison/demos/agent_builder/policy_vector_store_files/POL-CATALOG-0011.txt`
+- `policy_comparison/demos/agent_builder/policy_vector_store_files/POL-CATALOG-0014.txt`
+- `policy_comparison/demos/agent_builder/policy_vector_store_files/POL-CATALOG-0017.txt`
+- `policy_comparison/demos/agent_builder/policy_vector_store_files/POL-CATALOG-0020.txt`
+- `policy_comparison/demos/agent_builder/policy_vector_store_files/POL-CATALOG-0023.txt`
+- `policy_comparison/demos/agent_builder/policy_vector_store_files/POL-CATALOG-0026.txt`
+- `policy_comparison/demos/agent_builder/policy_vector_store_files/POL-CATALOG-0029.txt`
 
 These represent 10 synthetic internal policies across retention, breach notice, vendor sharing, biometrics, AI governance, access control, audit logging, privacy notice, incident response, and data minimization.
 

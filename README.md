@@ -1,143 +1,75 @@
-# Regulatory Impact Assessment Dataset
+# Policy Comparison AutoResearch v2
 
-This repository contains a small synthetic JSONL dataset for evaluating a regulatory impact assessment agent. Each example pairs one real Federal Register update with one synthetic internal policy and a gold impact/action label.
+This repository provides a strict synthetic regulatory-policy classification benchmark, an Azure
+AI Foundry baseline, and trusted export/scoring tools.
 
-## Contents
-
-- `data/raw/federal_register_updates.json`: 35 Federal Register records fetched from the public API.
-- `data/policies/synthetic_policies.json`: 30 sanitized synthetic policy records across 10 internal policy areas.
-- `data/dataset/all_examples.jsonl`: 175 labeled regulation-policy examples.
-- `data/dataset/train.jsonl`: 125 labeled examples for prompt and harness development.
-- `data/dataset/dev.jsonl`: 25 labeled examples for iterative evaluation.
-- `data/dataset/validation.jsonl`: Alias of `dev.jsonl` for compatibility with older scripts.
-- `data/dataset/test_inputs.jsonl`: 25 unlabeled test examples for generating held-out predictions.
-- `data/dataset/test.jsonl`: 25 labeled test examples for final scoring only.
-- `schemas.py`: Pydantic schema for dataset validation.
-- `build_dataset.py`: Fetches Federal Register records, creates synthetic policies, labels pairs, validates rows, and writes splits.
-- `evaluate_outputs.py`: Scores model predictions against gold labels.
-- `score_autoresearch.py`: Wraps evaluator metrics into one scalar score for the autoresearch loop.
-- `autoresearch/`: Agent-editable experiment workspace with a harness, prompt, program instructions, outputs, run artifacts, and detailed setup notes.
-
-## Data Sources
-
-Regulatory updates come from the Federal Register public API search endpoint:
-
-`https://www.federalregister.gov/api/v1/documents.json`
-
-The builder queries these terms:
-
-- `privacy`
-- `data security`
-- `cybersecurity`
-- `artificial intelligence`
-- `biometric`
-- `breach notification`
-- `data retention`
-
-Synthetic policies are based on common NIST SP 800-53 Rev. 5 and NIST Privacy Framework control areas such as access control, audit logging, incident response, privacy notice, data minimization, retention, vendor sharing, and AI governance. Policy text is synthetic and does not copy long passages from NIST or OPP-115.
-
-## Labels
-
-Severity labels:
-
-- `NONE`: regulation is outside the policy domain.
-- `LOW`: regulation is relevant, but the policy already covers it.
-- `MEDIUM`: regulation introduces a requirement missing from the policy.
-- `HIGH`: regulation directly conflicts with the policy.
-
-Action labels:
-
-- `NO ACTION`
-- `REVIEW`
-- `UPDATE`
-
-Current full-dataset label counts:
-
-- Severity: `NONE=70`, `LOW=35`, `MEDIUM=35`, `HIGH=35`
-- Action: `NO ACTION=70`, `REVIEW=67`, `UPDATE=38`
-
-Current split sizes and severity balance:
-
-- `train.jsonl`: 125 examples, `NONE=50`, `LOW=25`, `MEDIUM=25`, `HIGH=25`
-- `dev.jsonl`: 25 examples, `NONE=10`, `LOW=5`, `MEDIUM=5`, `HIGH=5`
-- `test.jsonl`: 25 examples, `NONE=10`, `LOW=5`, `MEDIUM=5`, `HIGH=5`
-
-Current split boundaries:
-
-- `train.jsonl`: 25 Federal Register updates.
-- `dev.jsonl`: 5 Federal Register updates, with no overlap with train.
-- `test.jsonl`: 5 Federal Register updates, with no overlap with train or dev.
-- Visible `policy_id` values are opaque per-example IDs and do not encode policy family or label variant.
-- Visible policy titles are unique generic labels and do not identify the policy domain or label variant.
-- Visible `domain_tags` are generic control tags rather than policy-domain labels.
-- `data/policies/synthetic_policies.json` is sanitized and does not expose internal label-variant metadata.
-- Common shortcut phrases from earlier generated gap and contradiction templates have been reworded.
-
-## Agent Development Workflow
-
-Use `train.jsonl` and `dev.jsonl` while developing an agent harness or optimizing prompts. The agent can inspect labels in those files.
-
-For held-out testing, give the agent `test_inputs.jsonl` and have it write predictions with `example_id`, `impact_severity`, and `action_required`. Score those predictions against `test.jsonl` only in a separate evaluator step. During optimization, avoid showing row-level test failures to the agent; prefer aggregate metrics so the test set remains a real holdout.
-
-The Karpathy-style autoresearch scaffold lives in `autoresearch/`. See `autoresearch/README.md` for the full experimental setup, file boundaries, ratchet loop, and hidden-test protocol.
-
-## Regenerate Dataset
-
-Use Python 3.11+ with Pydantic installed.
-
-Fetch fresh Federal Register records and rebuild all artifacts:
+## Trusted operator workflow
 
 ```bash
-python3 build_dataset.py
+python3 -m pip install -r requirements.txt
+make validate-data test
+make validate-private PRIVATE_ROOT=/path/to/operator-private-store
+make export-development                         # defaults outside this repo
+# Run the coding agent in the isolated development export.
+make record-experiment WORKSPACE=../policy_comparison_exports/development
+# Review a recorded solution.py and its solution_hash, then promote exactly that file.
+make export-final SOLUTION_FROM=../policy_comparison_exports/development/autoresearch/solution.py
+# Run hidden inference in the isolated final workspace, then score from the trusted checkout:
+make score-final PRIVATE_ROOT=/path/to/operator-private-store \
+  WORKSPACE=../policy_comparison_exports/final \
+  SOLUTION_FROM=../policy_comparison_exports/development/autoresearch/solution.py
 ```
 
-Rebuild policies and JSONL examples from the existing raw Federal Register file:
+`EXPORT_ROOT` defaults to `../policy_comparison_exports` and can be overridden. Before allowing an
+agent to run, the operator must retain the trusted checkout revision and fixed-file hashes (the
+workspace manifest is a convenient record). Promotion and `record-experiment` re-hash every fixed
+workspace file against the trusted checkout and reject unexpected non-artifact files. They remove
+only regular PEP 3147 bytecode for allowlisted modules from `__pycache__` directories without reading
+or executing it; all symlinks and other unexpected source/data files remain errors. Only the editable
+development solution and declared runtime artifact contents are otherwise ignored. Each accepted
+ledger row includes the exact development `solution.py` SHA-256; duplicate run IDs are rejected. The operator—not the
+agent—decides which reportable experiments are accepted into `autoresearch/results.tsv`. When the
+default trusted ledger is updated, `record-experiment` also refreshes its fixed development-export
+copy and manifest hash so subsequent verification still checks it exactly against the checkout.
 
-```bash
-python3 build_dataset.py --skip-fetch
-```
+The exporter is an allowlisted copier and **does not provide sandboxing**. Its chmod settings are
+advisory for accidental edits and do not stop a same-owner process from replacing files. Run an
+external agent/runner in a container, VM, or distinct unprivileged identity with only the export
+mounted. The repository and private store must not be mounted or readable in that identity. Trusted
+promotion and scoring happen after that process has stopped. Final export freezes `solution.py` as
+read-only along with every other source file. `make score-final` requires explicit private root,
+final workspace, and held development solution path. It re-verifies the development export, checks
+the final solution bytes and manifest record against that held hash, validates public/private
+pairing, and refuses to reveal hidden aggregate metrics unless that hash has an accepted validation
+ledger entry. Its output contains only aggregate metrics/reportability, never hidden rows, labels,
+errors, mappings, or a confusion matrix. The final workspace manifest alone is not trusted.
 
-The builder validates every row with `DatasetExample` from `schemas.py`, checks enum labels through Pydantic literals, requires non-empty `regulation_text` and `policy.full_text`, and rejects duplicate regulation-policy pairs.
+## Contract
 
-## Evaluate Model Outputs
+Each synthetic example has one supported pair:
 
-Expected prediction JSONL format:
+| Severity | Action | Meaning |
+|---|---|---|
+| `NONE` | `NO ACTION` | not applicable |
+| `LOW` | `REVIEW` | applicable and aligned |
+| `MEDIUM` | `UPDATE` | material control gap |
+| `HIGH` | `UPDATE` | direct conflict |
 
-```json
-{"example_id":"ex_0001","impact_severity":"MEDIUM","action_required":"UPDATE"}
-```
+Predictions contain exactly `example_id`, `impact_severity`, and `action_required`. Evaluation fails
+closed on malformed rows, invalid pairs, duplicates, or non-exact coverage. Public data contains 32
+labeled training rows, 16 labeled validation rows, and 16 unlabeled hidden inputs. Private authored
+sources, mappings, and hidden gold remain outside Git under the operator-selected `PRIVATE_ROOT`;
+the selected private data path and all of its ancestors must contain no `.git` directory.
 
-The evaluator also accepts predictions nested under a `prediction` object:
+The objective is `policy-impact-score/v2`: raw =
+`.55*severity_accuracy + .35*action_accuracy - .05*FPR - .05*FNR`; normalized =
+`clamp(raw + .10, 0, 1)`. The concise headline `score` and `normalized_score` are the same value;
+raw score is retained. A reportable run requires an uncached successful Responses smoke call, exact
+hashes and coverage, and at least 95% LLM-derived logical rows. The smoke call is deliberately not
+included in logical primary/repair row counters. Debug/fallback rows are nonreportable at the 16-row
+boundary.
 
-```json
-{"example_id":"ex_0001","prediction":{"impact_severity":"MEDIUM","action_required":"UPDATE"}}
-```
-
-Run:
-
-```bash
-python3 evaluate_outputs.py --gold data/dataset/test.jsonl --predictions path/to/model_outputs.jsonl
-```
-
-During development, use the dev split instead:
-
-```bash
-python3 evaluate_outputs.py --gold data/dataset/dev.jsonl --predictions path/to/dev_outputs.jsonl
-```
-
-Reported metrics:
-
-- JSON parse rate
-- severity accuracy
-- action accuracy
-- false positive rate, where gold is `NONE` but prediction is `LOW`, `MEDIUM`, or `HIGH`
-- false negative rate, where gold is `LOW`, `MEDIUM`, or `HIGH` but prediction is `NONE`
-- per-class severity confusion matrix
-
-## Smoke Test
-
-This command uses the gold test file as predictions and should report perfect scores:
-
-```bash
-python3 evaluate_outputs.py --gold data/dataset/test.jsonl --predictions data/dataset/test.jsonl
-```
+`autoresearch/solution.py` uses `DefaultAzureCredential`; configure `AZURE_AI_PROJECT_ENDPOINT`,
+`AZURE_AI_MODEL_DEPLOYMENT`, and `AZURE_AI_API_VERSION` only when needed. Offline tests do not imply
+a live Azure result. Manifests are consistency/audit evidence, not adversarial proof or telemetry.
+The independent Agent Builder demo is under `demos/agent_builder/` and is never exported.
